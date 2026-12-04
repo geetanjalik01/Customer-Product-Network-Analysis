@@ -1,4 +1,4 @@
-# Virtual environment
+# Virtual environments
 venv/
 .venv/
 env/
@@ -19,9 +19,14 @@ Thumbs.db
 
 # Environment variables
 .env
+.env.*
 
-# Generated outputs
-outputs/
+# Ignore generated outputs
+outputs/*
 
-# Large dataset
+# Allow visualization images
+!outputs/visualizations/
+!outputs/visualizations/*.png
+
+# Ignore datasets
 data/*.csv

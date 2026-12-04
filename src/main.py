@@ -20,9 +20,16 @@ else:
     ROOT = SCRIPT_DIR
 
 DATA_PATH = ROOT / "data" / "cleaned_online_retail.csv"
+
+# Main output directory
 OUTPUT = ROOT / "outputs"
 
+# Separate directory for all PNG visualizations
+VISUALIZATION_OUTPUT = OUTPUT / "visualizations"
+
+# Create directories automatically
 OUTPUT.mkdir(parents=True, exist_ok=True)
+VISUALIZATION_OUTPUT.mkdir(parents=True, exist_ok=True)
 
 sns.set_theme(style="whitegrid")
 
@@ -78,7 +85,7 @@ def load_data():
         df["InvoiceDate"], errors="coerce", dayfirst=True
     )
 
-    # Remove invalid rows if any remain
+    # Remove invalid rows
     df = df.dropna(
         subset=[
             "CustomerID",
@@ -94,7 +101,7 @@ def load_data():
         (df["UnitPrice"] > 0)
     ].copy()
 
-    # Calculate revenue if it is not already present
+    # Calculate revenue
     df["Revenue"] = df["Quantity"] * df["UnitPrice"]
 
     df.reset_index(drop=True, inplace=True)
@@ -153,7 +160,13 @@ def perform_eda(df):
     plt.ylabel("Product")
 
     plt.tight_layout()
-    plt.savefig(OUTPUT / "top_products.png", dpi=150)
+
+    plt.savefig(
+        VISUALIZATION_OUTPUT / "top_products.png",
+        dpi=150,
+        bbox_inches="tight"
+    )
+
     plt.close()
 
     # Top customers by revenue
@@ -198,7 +211,13 @@ def perform_eda(df):
     plt.ylabel("Country")
 
     plt.tight_layout()
-    plt.savefig(OUTPUT / "country_revenue.png", dpi=150)
+
+    plt.savefig(
+        VISUALIZATION_OUTPUT / "country_revenue.png",
+        dpi=150,
+        bbox_inches="tight"
+    )
+
     plt.close()
 
 
@@ -302,7 +321,7 @@ def visualize_graph(G):
         if attr["node_type"] == "product"
     ]
 
-    # Select the most connected customers and products
+    # Select most connected customers and products
     top_customers = sorted(
         customers,
         key=lambda n: G.degree(n),
@@ -323,7 +342,7 @@ def visualize_graph(G):
         print("No nodes available for visualization.")
         return
 
-    # Bipartite layout separates customer and product nodes
+    # Bipartite layout
     customer_side = [
         n for n in subgraph
         if subgraph.nodes[n]["node_type"] == "customer"
@@ -367,7 +386,7 @@ def visualize_graph(G):
         width=0.8
     )
 
-    # Short labels keep the graph readable
+    # Short labels
     labels = {}
 
     for node, attr in subgraph.nodes(data=True):
@@ -391,14 +410,14 @@ def visualize_graph(G):
     plt.tight_layout()
 
     plt.savefig(
-        OUTPUT / "customer_product_graph.png",
+        VISUALIZATION_OUTPUT / "customer_product_graph.png",
         dpi=150,
         bbox_inches="tight"
     )
 
     plt.close()
 
-    print("Network graph saved.")
+    print("Network graph saved inside outputs/visualizations/.")
 
 
 # =====================================================
@@ -426,15 +445,10 @@ def calculate_centrality(G):
         results.append({
 
             "Node": node,
-
             "Node_Type": attr["node_type"],
-
             "Degree": G.degree(node),
-
             "Degree_Centrality": degree_centrality[node],
-
             "PageRank": pagerank[node],
-
             "Product_Name": attr.get("product_name", "")
 
         })
@@ -474,7 +488,7 @@ def calculate_centrality(G):
         ].head(10).to_string(index=False)
     )
 
-    # Save centrality visualization
+    # Centrality visualization
     top = product_results.head(15)
 
     plt.figure(figsize=(12, 8))
@@ -492,8 +506,9 @@ def calculate_centrality(G):
     plt.tight_layout()
 
     plt.savefig(
-        OUTPUT / "degree_centrality.png",
-        dpi=150
+        VISUALIZATION_OUTPUT / "degree_centrality.png",
+        dpi=150,
+        bbox_inches="tight"
     )
 
     plt.close()
@@ -543,11 +558,8 @@ def detect_communities(G):
         results.append({
 
             "Node": node,
-
             "Node_Type": attr["node_type"],
-
             "Community": membership[node],
-
             "Product_Name": attr.get("product_name", "")
 
         })
@@ -744,8 +756,9 @@ def main():
 
     print("\n" + "-" * 60)
     print("PROJECT COMPLETED SUCCESSFULLY!")
-    print("All results are saved inside the outputs folder.")
-   
+    print("CSV and TXT files saved inside outputs/")
+    print("PNG visualizations saved inside outputs/visualizations/")
+    print("-" * 60)
 
 
 if __name__ == "__main__":
